@@ -133,11 +133,17 @@ form.addEventListener("submit", async function(event) {
         return;
     }
 
-    if (photo && imageType === "Simulated") {
-        message.textContent =
-            "you uploaded a photograph. select Real photograph.";
-        return;
-    }
+    if (!photo && imageType === "Real") {
+    message.textContent =
+        "Upload a real photograph or select Simulated image.";
+    return;
+}
+
+if (photo && imageType === "Simulated") {
+    message.textContent =
+        "You uploaded a photograph. Select Real photograph.";
+    return;
+}
 
     try {
         const records = getRecords();
