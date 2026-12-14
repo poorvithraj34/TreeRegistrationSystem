@@ -1,0 +1,181 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f3f7f3;
+    color: #26352a;
+    line-height: 1.6;
+}
+
+header {
+    background: #175c38;
+    color: white;
+    padding: 22px;
+    text-align: center;
+}
+
+.logo {
+    font-size: 27px;
+    font-weight: bold;
+}
+
+header p {
+    margin-top: 5px;
+}
+
+main {
+    width: 90%;
+    max-width: 900px;
+    margin: 30px auto;
+}
+
+.intro {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.intro h1 {
+    color: #175c38;
+    margin-bottom: 8px;
+}
+
+.form-section,
+.records-section,
+.details-section {
+    background: white;
+    padding: 25px;
+    margin-bottom: 25px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.07);
+}
+
+h2 {
+    color: #175c38;
+    margin-bottom: 18px;
+}
+
+label {
+    display: block;
+    margin-top: 14px;
+    font-weight: bold;
+}
+
+input,
+select {
+    width: 100%;
+    padding: 12px;
+    margin-top: 6px;
+    border: 1px solid #ccd8ce;
+    border-radius: 7px;
+    font-size: 15px;
+    background: white;
+}
+
+input:focus,
+select:focus {
+    outline: 2px solid #7ebc91;
+}
+
+.hint {
+    color: #657368;
+    font-size: 13px;
+    margin-top: 8px;
+}
+
+button {
+    background: #21834d;
+    color: white;
+    border: none;
+    padding: 13px 20px;
+    border-radius: 7px;
+    cursor: pointer;
+    margin-top: 20px;
+    font-size: 16px;
+}
+
+button:hover {
+    background: #155d35;
+}
+
+#message {
+    margin-top: 12px;
+    font-weight: bold;
+}
+
+.record-card {
+    border: 1px solid #d9e4da;
+    border-radius: 9px;
+    padding: 15px;
+    margin-top: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.record-card button {
+    margin-top: 0;
+    white-space: nowrap;
+}
+
+.record-image {
+    width: 100%;
+    max-height: 300px;
+    object-fit: cover;
+    border-radius: 10px;
+    margin: 12px 0;
+}
+
+.record-details p {
+    margin: 9px 0;
+    overflow-wrap: anywhere;
+}
+
+.status {
+    display: inline-block;
+    background: #e2f4e6;
+    color: #176338;
+    padding: 4px 10px;
+    border-radius: 15px;
+    font-size: 13px;
+}
+
+.simulated {
+    background: #fff0d4;
+    color: #875900;
+}
+
+.empty {
+    color: #718075;
+    margin-top: 15px;
+}
+
+footer {
+    text-align: center;
+    padding: 22px;
+    background: #175c38;
+    color: white;
+    font-size: 13px;
+}
+
+@media (max-width: 600px) {
+    main {
+        width: 94%;
+    }
+
+    .form-section,
+    .records-section,
+    .details-section {
+        padding: 17px;
+    }
+
+    .record-card {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}

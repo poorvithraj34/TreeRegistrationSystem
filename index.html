@@ -1,0 +1,98 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TreeCare | Tree Registration</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <div class="logo">🌳 TreeCare</div>
+    <p>Tree Registration & Record Verification System</p>
+</header>
+
+<main>
+    <section class="intro">
+        <h1>Tree Registration System</h1>
+        <p>Register trees and verify their saved information easily.</p>
+    </section>
+
+    <section class="form-section">
+        <h2>Register a New Tree</h2>
+
+        <form id="treeForm">
+
+            <label for="species">Tree Species</label>
+            <input type="text" id="species"
+                   placeholder="Example: Neem" required>
+
+            <label for="latitude">Latitude</label>
+            <input type="number" id="latitude"
+                   step="any" min="-90" max="90"
+                   placeholder="Example: 12.9716" required>
+
+            <label for="longitude">Longitude</label>
+            <input type="number" id="longitude"
+                   step="any" min="-180" max="180"
+                   placeholder="Example: 77.5946" required>
+
+            <label for="locationType">Location Type</label>
+            <select id="locationType" required>
+                <option value="Simulated">Simulated</option>
+                <option value="Real">Real field observation</option>
+            </select>
+
+            <label for="health">Initial Health</label>
+            <select id="health" required>
+                <option value="">Select health condition</option>
+                <option value="Healthy">Healthy</option>
+                <option value="Moderate">Moderate</option>
+                <option value="Poor">Poor</option>
+            </select>
+
+            <label for="photo">Tree Photograph</label>
+            <input type="file" id="photo" accept="image/*">
+
+            <label for="imageType">Image Status</label>
+            <select id="imageType" required>
+                <option value="Simulated">Simulated image</option>
+                <option value="Real">Real photograph</option>
+            </select>
+
+            <p class="hint">
+                If no photograph is uploaded, a clearly labelled
+                simulated image will be used.
+            </p>
+
+            <button type="submit">Register Tree</button>
+        </form>
+
+        <p id="message" role="status"></p>
+    </section>
+
+    <section class="records-section">
+        <h2>Saved Tree Records</h2>
+
+        <input type="text" id="search"
+               placeholder="Search by Tree ID...">
+
+        <div id="recordsList"></div>
+    </section>
+
+    <section class="details-section" id="detailsSection" hidden>
+        <h2>Tree Record Details</h2>
+        <div id="recordDetails"></div>
+    </section>
+</main>
+
+<footer>
+    <p>TreeCare | Tree Registration Prototype</p>
+    <p>Simulated data is used for demonstration purposes.</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
