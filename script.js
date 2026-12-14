@@ -133,9 +133,9 @@ form.addEventListener("submit", async function(event) {
         return;
     }
 
-    if (!photo && imageType === "Real") {
+    if (photo && imageType === "Simulated") {
         message.textContent =
-            "Upload a real photograph or select Simulated image.";
+            "you uploaded a photograph. select Real photograph.";
         return;
     }
 
