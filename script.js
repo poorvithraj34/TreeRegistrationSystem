@@ -1,314 +1,384 @@
+document.addEventListener("DOMContentLoaded", function () {
 
-const form = document.getElementById("treeForm");
-const recordsList = document.getElementById("recordsList");
-const detailsSection = document.getElementById("detailsSection");
-const recordDetails = document.getElementById("recordDetails");
-const search = document.getElementById("search");
-const message = document.getElementById("message");
+    const form = document.getElementById("treeForm");
+    const recordsList = document.getElementById("recordsList");
+    const detailsSection = document.getElementById("detailsSection");
+    const recordDetails = document.getElementById("recordDetails");
+    const search = document.getElementById("search");
+    const message = document.getElementById("message");
 
-const STORAGE_KEY = "treeCareRecords";
+    const STORAGE_KEY = "treeCareRecords";
 
-// Get saved records from LocalStorage
-function getRecords() {
-    try {
-        const records = JSON.parse(
-            localStorage.getItem(STORAGE_KEY) || "[]"
-        );
+    // Get saved records
+    function getRecords() {
+        try {
+            const records = JSON.parse(
+                localStorage.getItem(STORAGE_KEY) || "[]"
+            );
 
-        return Array.isArray(records) ? records : [];
-    } catch (error) {
-        return [];
+            return Array.isArray(records) ? records : [];
+
+        } catch (error) {
+            return [];
+        }
     }
-}
 
-// Save records
-function saveRecords(records) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
-}
+    // Save records
+    function saveRecords(records) {
+        localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify(records)
+        );
+    }
 
-// Generate a unique Tree ID
-function generateTreeID(records) {
-    let number = 1;
-    let id;
+    // Generate unique Tree ID
+    function generateTreeID(records) {
+        let number = 1;
+        let id;
 
-    do {
-        id = "TREE" + String(number).padStart(4, "0");
-        number++;
-    } while (records.some(tree => tree.id === id));
+        do {
+            id = "TREE" + String(number).padStart(4, "0");
+            number++;
+        } while (records.some(tree => tree.id === id));
 
-    return id;
-}
+        return id;
+    }
 
-// Escape user-entered text before displaying it in HTML
-function escapeHTML(value) {
-    return String(value).replace(/[&<>"']/g, character => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#039;"
-    })[character]);
-}
+    // Protect displayed text
+    function escapeHTML(value) {
+        return String(value).replace(/[&<>"']/g, function (character) {
+            return {
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#039;"
+            }[character];
+        });
+    }
 
-// Create a clearly labelled simulated image
-function simulatedImage() {
-    const svg = `
+    // Create clearly labelled simulated image
+    function simulatedImage() {
+        const svg = `
         <svg xmlns="http://www.w3.org/2000/svg"
-             width="600" height="350" viewBox="0 0 600 350">
+             width="600" height="350">
+
             <rect width="600" height="350" fill="#e1f0df"/>
-            <text x="300" y="145" text-anchor="middle"
-                  font-size="85">🌳</text>
-            <text x="300" y="210" text-anchor="middle"
-                  font-size="25" fill="#175c38">
+
+            <text x="300" y="150"
+                  text-anchor="middle"
+                  font-size="90">🌳</text>
+
+            <text x="300" y="220"
+                  text-anchor="middle"
+                  font-size="25"
+                  fill="#175c38">
                 SIMULATED TREE IMAGE
             </text>
-            <text x="300" y="250" text-anchor="middle"
-                  font-size="17" fill="#526b55">
+
+            <text x="300" y="260"
+                  text-anchor="middle"
+                  font-size="17"
+                  fill="#526b55">
                 Demonstration only - not field evidence
             </text>
-        </svg>
-    `;
 
-    return "data:image/svg+xml;charset=utf-8," +
-           encodeURIComponent(svg);
-}
+        </svg>`;
 
-// Convert uploaded photograph into a data URL
-function readImage(file) {
-    return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = () => reject(
-            new Error("Could not read the photograph.")
-        );
-
-        reader.readAsDataURL(file);
-    });
-}
-
-// Register a new tree
-form.addEventListener("submit", async function(event) {
-    event.preventDefault();
-
-    message.textContent = "";
-
-    const species = document.getElementById("species")
-        .value.trim();
-
-    const latitude = document.getElementById("latitude").value;
-    const longitude = document.getElementById("longitude").value;
-
-    const locationType = document.getElementById("locationType").value;
-    const health = document.getElementById("health").value;
-    const photo = document.getElementById("photo").files[0];
-    const imageType = document.getElementById("imageType").value;
-
-    // Check required fields
-    if (!species || latitude === "" || longitude === "" || !health) {
-        message.textContent = "Please fill in all required fields.";
-        return;
+        return "data:image/svg+xml;charset=utf-8," +
+            encodeURIComponent(svg);
     }
 
-    if (
-        !Number.isFinite(Number(latitude)) ||
-        Number(latitude) < -90 ||
-        Number(latitude) > 90 ||
-        !Number.isFinite(Number(longitude)) ||
-        Number(longitude) < -180 ||
-        Number(longitude) > 180
-    ) {
-        message.textContent = "Please enter valid coordinates.";
-        return;
+    // Read uploaded photograph
+    function readImage(file) {
+        return new Promise(function (resolve, reject) {
+
+            const reader = new FileReader();
+
+            reader.onload = function () {
+                resolve(reader.result);
+            };
+
+            reader.onerror = function () {
+                reject(new Error("Unable to read image."));
+            };
+
+            reader.readAsDataURL(file);
+        });
     }
 
-    // Validate uploaded photograph
-    if (photo && !photo.type.startsWith("image/")) {
-        message.textContent = "Please upload a valid image.";
-        return;
-    }
+    // Create a demonstration record if no records exist
+    function addDemoRecord() {
 
-    if (photo && photo.size > 2 * 1024 * 1024) {
-        message.textContent = "Image must be smaller than 2 MB.";
-        return;
-    }
-
-    if (!photo && imageType === "Real") {
-        message.textContent =
-            "Upload a real photograph or select Simulated image.";
-        return;
-    }
-
-    try {
         const records = getRecords();
 
-        // Generate a different ID for every tree
-        const treeID = generateTreeID(records);
+        if (records.length === 0) {
 
-        let imageData = simulatedImage();
+            const demoTree = {
+                id: "TREE0001",
+                species: "Neem",
+                latitude: 12.9716,
+                longitude: 77.5946,
+                locationType: "Simulated",
+                health: "Healthy",
+                image: simulatedImage(),
+                imageType: "Simulated",
+                registeredAt: "Demonstration Record"
+            };
 
-        if (photo) {
-            imageData = await readImage(photo);
+            records.push(demoTree);
+            saveRecords(records);
+        }
+    }
+
+    // Register a tree
+    form.addEventListener("submit", async function (event) {
+
+        event.preventDefault();
+
+        message.textContent = "";
+
+        const species = document.getElementById("species").value.trim();
+        const latitude = document.getElementById("latitude").value;
+        const longitude = document.getElementById("longitude").value;
+        const locationType = document.getElementById("locationType").value;
+        const health = document.getElementById("health").value;
+        const photo = document.getElementById("photo").files[0];
+        const imageType = document.getElementById("imageType").value;
+
+        // Validate fields
+        if (!species || latitude === "" || longitude === "" || !health) {
+            message.textContent = "Please fill in all required fields.";
+            return;
         }
 
-        const newTree = {
-            id: treeID,
-            species: species,
-            latitude: Number(latitude),
-            longitude: Number(longitude),
-            locationType: locationType,
-            health: health,
-            image: imageData,
-            imageType: photo ? imageType : "Simulated",
-            registeredAt: new Date().toLocaleString()
-        };
+        // Validate coordinates
+        if (
+            !Number.isFinite(Number(latitude)) ||
+            Number(latitude) < -90 ||
+            Number(latitude) > 90 ||
+            !Number.isFinite(Number(longitude)) ||
+            Number(longitude) < -180 ||
+            Number(longitude) > 180
+        ) {
+            message.textContent = "Please enter valid coordinates.";
+            return;
+        }
 
-        // Add the new tree to saved records
-        records.push(newTree);
+        // Validate photograph
+        if (photo && !photo.type.startsWith("image/")) {
+            message.textContent = "Please upload a valid image.";
+            return;
+        }
 
-        // Store all records
-        saveRecords(records);
+        if (photo && photo.size > 2 * 1024 * 1024) {
+            message.textContent = "Image must be smaller than 2 MB.";
+            return;
+        }
 
-        message.textContent =
-            "Tree registered successfully! ID: " + treeID;
+        if (!photo && imageType === "Real") {
+            message.textContent =
+                "Please upload a real photograph or select Simulated image.";
+            return;
+        }
 
-        form.reset();
+        if (photo && imageType === "Simulated") {
+            message.textContent =
+                "You uploaded a photograph. Select Real photograph.";
+            return;
+        }
 
-        displayRecords();
+        try {
 
-        // Automatically open the newly registered record
-        showRecord(treeID);
+            const records = getRecords();
 
-    } catch (error) {
-        message.textContent =
-            "Could not save the record. Storage may be full.";
+            const treeID = generateTreeID(records);
+
+            let imageData = simulatedImage();
+
+            if (photo) {
+                imageData = await readImage(photo);
+            }
+
+            const newTree = {
+                id: treeID,
+                species: species,
+                latitude: Number(latitude),
+                longitude: Number(longitude),
+                locationType: locationType,
+                health: health,
+                image: imageData,
+                imageType: photo ? "Real" : "Simulated",
+                registeredAt: new Date().toLocaleString()
+            };
+
+            records.push(newTree);
+
+            saveRecords(records);
+
+            message.textContent =
+                "Tree registered successfully! Tree ID: " + treeID;
+
+            form.reset();
+
+            displayRecords();
+
+            showRecord(treeID);
+
+        } catch (error) {
+
+            message.textContent =
+                "Unable to save the record. Please try a smaller image.";
+
+        }
+    });
+
+    // Display saved records
+    function displayRecords() {
+
+        const records = getRecords();
+
+        const keyword = search.value.trim().toUpperCase();
+
+        const filteredRecords = records.filter(function (tree) {
+            return tree.id.toUpperCase().includes(keyword);
+        });
+
+        recordsList.innerHTML = "";
+
+        if (filteredRecords.length === 0) {
+            recordsList.innerHTML =
+                "<p>No matching tree records found.</p>";
+            return;
+        }
+
+        filteredRecords.forEach(function (tree) {
+
+            const card = document.createElement("div");
+
+            card.className = "record-card";
+
+            card.innerHTML = `
+                <div>
+                    <strong>${escapeHTML(tree.id)}</strong>
+                    <p>${escapeHTML(tree.species)}</p>
+                    <span class="status">
+                        ${escapeHTML(tree.health)}
+                    </span>
+                </div>
+
+                <button type="button"
+                        data-tree-id="${escapeHTML(tree.id)}">
+                    View Record
+                </button>
+            `;
+
+            recordsList.appendChild(card);
+        });
     }
-});
 
-// Display all saved records
-function displayRecords() {
-    const records = getRecords();
-    const keyword = search.value.trim().toUpperCase();
+    // Display complete details of selected tree
+    function showRecord(treeID) {
 
-    const filteredRecords = records.filter(tree =>
-        tree.id.toUpperCase().includes(keyword)
-    );
+        const records = getRecords();
 
-    recordsList.innerHTML = "";
+        const tree = records.find(function (item) {
+            return item.id === treeID;
+        });
 
-    if (filteredRecords.length === 0) {
-        recordsList.innerHTML =
-            '<p class="empty">No matching tree records found.</p>';
-        return;
-    }
+        if (!tree) {
+            return;
+        }
 
-    filteredRecords.forEach(tree => {
-        const card = document.createElement("div");
-        card.className = "record-card";
+        detailsSection.hidden = false;
 
-        card.innerHTML = `
-            <div>
-                <strong>${escapeHTML(tree.id)}</strong>
-                <p>${escapeHTML(tree.species)}</p>
-                <span class="status">
+        const locationLabel =
+            tree.locationType === "Real"
+                ? "Real Field Observation"
+                : "SIMULATED LOCATION - Demonstration Only";
+
+        const imageLabel =
+            tree.imageType === "Real"
+                ? "Real Photograph"
+                : "SIMULATED IMAGE - Not Field Evidence";
+
+        const locationClass =
+            tree.locationType === "Real" ? "" : "simulated";
+
+        const imageClass =
+            tree.imageType === "Real" ? "" : "simulated";
+
+        recordDetails.innerHTML = `
+
+            <div class="record-details">
+
+                <h3>${escapeHTML(tree.id)}</h3>
+
+                <img class="record-image"
+                     src="${escapeHTML(tree.image)}"
+                     alt="${escapeHTML(imageLabel)}">
+
+                <p><strong>Tree ID:</strong>
+                    ${escapeHTML(tree.id)}
+                </p>
+
+                <p><strong>Species:</strong>
+                    ${escapeHTML(tree.species)}
+                </p>
+
+                <p><strong>Latitude:</strong>
+                    ${escapeHTML(tree.latitude)}
+                </p>
+
+                <p><strong>Longitude:</strong>
+                    ${escapeHTML(tree.longitude)}
+                </p>
+
+                <p><strong>Location Status:</strong>
+                    <span class="status ${locationClass}">
+                        ${escapeHTML(locationLabel)}
+                    </span>
+                </p>
+
+                <p><strong>Initial Health:</strong>
                     ${escapeHTML(tree.health)}
-                </span>
-            </div>
+                </p>
 
-            <button type="button"
-                    data-tree-id="${escapeHTML(tree.id)}">
-                View Record
-            </button>
+                <p><strong>Image Status:</strong>
+                    <span class="status ${imageClass}">
+                        ${escapeHTML(imageLabel)}
+                    </span>
+                </p>
+
+                <p><strong>Registered On:</strong>
+                    ${escapeHTML(tree.registeredAt)}
+                </p>
+
+            </div>
         `;
 
-        recordsList.appendChild(card);
-    });
-}
-
-// Open a particular tree record
-function showRecord(treeID) {
-    const records = getRecords();
-
-    const tree = records.find(item => item.id === treeID);
-
-    if (!tree) {
-        return;
+        detailsSection.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
     }
 
-    detailsSection.hidden = false;
+    // Search using Tree ID
+    search.addEventListener("input", displayRecords);
 
-    const locationLabel =
-        tree.locationType === "Real" ? "Real" : "Simulated";
+    // Open selected record
+    recordsList.addEventListener("click", function (event) {
 
-    const imageLabel =
-        tree.imageType === "Real" ? "Real Photograph" :
-        "Simulated Image";
+        const button = event.target.closest("button[data-tree-id]");
 
-    const locationClass =
-        tree.locationType === "Real" ? "" : "simulated";
-
-    const imageClass =
-        tree.imageType === "Real" ? "" : "simulated";
-
-    recordDetails.innerHTML = `
-        <div class="record-details">
-
-            <h3>${escapeHTML(tree.id)}</h3>
-
-            <img class="record-image"
-                 src="${escapeHTML(tree.image)}"
-                 alt="${escapeHTML(imageLabel)}">
-
-            <p><strong>Tree ID:</strong>
-                ${escapeHTML(tree.id)}</p>
-
-            <p><strong>Species:</strong>
-                ${escapeHTML(tree.species)}</p>
-
-            <p><strong>Latitude:</strong>
-                ${escapeHTML(tree.latitude)}</p>
-
-            <p><strong>Longitude:</strong>
-                ${escapeHTML(tree.longitude)}</p>
-
-            <p><strong>Location Status:</strong>
-                <span class="status ${locationClass}">
-                    ${locationLabel}
-                </span>
-            </p>
-
-            <p><strong>Initial Health:</strong>
-                ${escapeHTML(tree.health)}</p>
-
-            <p><strong>Image Status:</strong>
-                <span class="status ${imageClass}">
-                    ${imageLabel}
-                </span>
-            </p>
-
-            <p><strong>Registered On:</strong>
-                ${escapeHTML(tree.registeredAt)}</p>
-
-        </div>
-    `;
-
-    detailsSection.scrollIntoView({
-        behavior: "smooth",
-        block: "start"
+        if (button) {
+            showRecord(button.dataset.treeId);
+        }
     });
-}
 
-// Search records using Tree ID
-search.addEventListener("input", displayRecords);
+    // Load demonstration and saved records
+    addDemoRecord();
 
-// Open selected record
-recordsList.addEventListener("click", function(event) {
-    const button = event.target.closest("button[data-tree-id]");
+    displayRecords();
 
-    if (button) {
-        showRecord(button.dataset.treeId);
-    }
 });
-
-// Display existing records when website opens
-displayRecords();
